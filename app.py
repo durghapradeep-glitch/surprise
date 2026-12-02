@@ -72,7 +72,7 @@ st.markdown(
 )
 
 # --- CUSTOMIZE HERE ---
-BOYFRIEND_NAME = "Guddu" റാം
+BOYFRIEND_NAME = "Guddu"
 CUSTOM_MESSAGE = """
 Happy Birthday to the person who makes every single day brighter! ✨<br><br>
 December 17th is extra special because it gave the world you. 
