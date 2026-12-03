@@ -1,3 +1,5 @@
+import base64
+import os
 import random
 import streamlit as st
 
@@ -6,6 +8,15 @@ st.set_page_config(
     page_icon="💖",
     layout="centered",
 )
+
+
+# Helper to load local image cleanly with custom styling
+def get_base64_image(image_path):
+  if os.path.exists(image_path):
+    with open(image_path, "rb") as img_file:
+      return base64.b64encode(img_file.read()).decode()
+  return None
+
 
 # Deep Romantic Crimson & Rose-Gold Theme + Floating Hearts CSS
 st.markdown(
@@ -77,6 +88,15 @@ st.markdown(
         position: relative;
         z-index: 1;
     }
+    .couple-photo {
+        width: 220px;
+        height: 220px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid #ff758f;
+        box-shadow: 0 0 25px rgba(255, 77, 109, 0.6);
+        margin-bottom: 18px;
+    }
     .love-letter {
         font-size: 1.12rem;
         line-height: 1.8;
@@ -116,7 +136,12 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# --- CUSTOMIZE HERE ---
 BOYFRIEND_NAME = "Guddu"
+PHOTO_FILENAME = (
+    "guddu.jpeg"  
+)
+# ----------------------
 
 ROMANTIC_NOTE = """
 Happy Birthday, my love! ❤️<br><br>
@@ -138,8 +163,6 @@ if "opened" not in st.session_state:
   st.session_state.opened = False
 if "reason" not in st.session_state:
   st.session_state.reason = ""
-if "hug_count" not in st.session_state:
-  st.session_state.hug_count = 0
 
 st.markdown(
     "<div class='sub-date'>✨ December 17 • Forever My Favorite Day ✨</div>",
@@ -172,10 +195,18 @@ else:
       unsafe_allow_html=True,
   )
 
+  img_base64 = get_base64_image(PHOTO_FILENAME)
+  if img_base64:
+    photo_html = f"<img src='data:image/jpeg;base64,{img_base64}' class='couple-photo'><br>"
+  else:
+    photo_html = (
+        "<div style='font-size: 2.5rem; margin-bottom: 12px;'>💑✨🥂</div>"
+    )
+
   st.markdown(
       f"""
     <div class='romantic-card'>
-        <div style='font-size: 2.5rem; margin-bottom: 12px;'>💑✨🥂</div>
+        {photo_html}
         <p class='love-letter'>{ROMANTIC_NOTE}</p>
         <div class='quote-badge'>Forever & Always Yours 💕</div>
     </div>
@@ -189,12 +220,9 @@ else:
       st.session_state.reason = random.choice(LOVE_REASONS)
   with col2:
     if st.button("Send Tight Hug 🤗"):
-      st.session_state.hug_count += 1
       st.session_state.reason = (
           "Sending the warmest, tightest virtual hug just for you, Guddu! 🤗❤️"
       )
-
-      # Generate 35 floating hearts across the screen
       heart_emojis = ["❤️", "💖", "💕", "💗", "💓", "💞", "🥰"]
       hearts_html = "".join(
           f"<div class='hug-heart' style='left: {random.randint(2, 95)}%; "
