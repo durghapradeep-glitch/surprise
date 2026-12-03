@@ -26,12 +26,24 @@ st.markdown(
         30% { opacity: 0.7; }
         100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
     }
+    @keyframes hugBurst {
+        0% { transform: translateY(105vh) scale(0.5) rotate(0deg); opacity: 1; }
+        80% { opacity: 1; }
+        100% { transform: translateY(-15vh) scale(1.4) rotate(25deg); opacity: 0; }
+    }
     .heart-bg {
         position: fixed;
         bottom: -10px;
         font-size: 1.5rem;
         animation: riseHearts 8s infinite ease-in;
         z-index: 0;
+        pointer-events: none;
+    }
+    .hug-heart {
+        position: fixed;
+        bottom: -20px;
+        animation: hugBurst 3.5s ease-out forwards;
+        z-index: 9999;
         pointer-events: none;
     }
     .hero-title {
@@ -126,6 +138,8 @@ if "opened" not in st.session_state:
   st.session_state.opened = False
 if "reason" not in st.session_state:
   st.session_state.reason = ""
+if "hug_count" not in st.session_state:
+  st.session_state.hug_count = 0
 
 st.markdown(
     "<div class='sub-date'>✨ December 17 • Forever My Favorite Day ✨</div>",
@@ -175,10 +189,21 @@ else:
       st.session_state.reason = random.choice(LOVE_REASONS)
   with col2:
     if st.button("Send Tight Hug 🤗"):
-      st.balloons()
+      st.session_state.hug_count += 1
       st.session_state.reason = (
           "Sending the warmest, tightest virtual hug just for you, Guddu! 🤗❤️"
       )
+
+      # Generate 35 floating hearts across the screen
+      heart_emojis = ["❤️", "💖", "💕", "💗", "💓", "💞", "🥰"]
+      hearts_html = "".join(
+          f"<div class='hug-heart' style='left: {random.randint(2, 95)}%; "
+          f"font-size: {random.uniform(1.4, 2.8):.1f}rem; "
+          f"animation-delay: {random.uniform(0, 1.2):.2f}s;'>"
+          f"{random.choice(heart_emojis)}</div>"
+          for _ in range(35)
+      )
+      st.markdown(hearts_html, unsafe_allow_html=True)
 
   if st.session_state.reason:
     st.markdown(
